@@ -333,13 +333,14 @@ int main(int argc, char* argv[])
 									   views[0][0][0][3][8]);
 	
 	ren1->GetActiveCamera()->SetViewAngle(30);
-  	ren1->GetActiveCamera()->SetClippingRange(0.1, 1000);
+  	// ren1->GetActiveCamera()->SetClippingRange(0.1, 1000);
+  	ren1->GetActiveCamera()->SetClippingRange(0.1, 4000);
   	
 	printCamera(ren1->GetActiveCamera());
   
-  	// renWin->SetSize(1024, 1024);
+  	renWin->SetSize(1024, 1024);
   	// renWin->SetSize(512, 512);
-  	renWin->SetSize(256, 256);
+  	// renWin->SetSize(256, 256);
   	// renWin->SetSize(64, 64);
   	renWin->SetWindowName("Rendering Result");
   	renWin->Render();

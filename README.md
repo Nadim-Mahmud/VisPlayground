@@ -34,3 +34,14 @@ Renders a scientific volume from known camera positions with VTK, then exports t
        --tf chameleon --out ../dataset --images ../vtk/screenShot
    ```
 
+
+# Run cpp renderer:
+``` bash
+cd ~/Projects/VisPlayground/vtk
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVTK_DIR=$HOME/vtk/build/lib/cmake/vtk-9.6
+cmake --build build
+mkdir -p screenShot
+./build/SimpleRayCast ../data/chameleon_256x256x256_normalized_space-1.vtk \
+    ../data/trainviews_1_120_1_1.bin
+
+```

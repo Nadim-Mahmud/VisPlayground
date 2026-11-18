@@ -14,7 +14,9 @@ import os
 import vtk
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
-DEFAULT_PLY = os.path.join(BASE, "data", "chameleon_colmap", "sparse", "0", "points3D.ply")
+# DEFAULT_PLY = os.path.join(BASE, "data", "chameleon_colmap_downsampled", "sparse", "0", "points3D.ply")
+DEFAULT_PLY = os.path.join(BASE, "data", "chameleon_colmap_hybrid", "sparse", "0", "points3D.ply")
+
 
 
 def load_points(path):

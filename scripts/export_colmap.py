@@ -22,18 +22,23 @@ from vtk.util import numpy_support
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
 DATA = os.path.join(BASE, "data")
 
-VOLUME = os.path.join(DATA, "chameleon_256x256x256_normalized_space-1.vtk")  # .vtk structured points file
-VIEWS = os.path.join(DATA, "trainviews_1_1201_1_1.bin")  # views .bin written by the view-generation notebook
-TF = "chameleon"  # key of TRANSFER_FUNCTIONS
-OUT = os.path.join(BASE, "data", "chameleon_colmap")  # output directory for COLMAP-style dataset
-WIDTH = 256  # must match renWin->SetSize() of the renders
-HEIGHT = 256
+
+WIDTH = 1024  # must match renWin->SetSize() of the renders
+HEIGHT = 1024
+# CLIPPING_RANGE = (0.1, 1000)  # SetClippingRange() in SimpleRayCast
+CLIPPING_RANGE = (.5, 4000)  # SetClippingRange() in SimpleRayCast
+
+VOLUME = os.path.join(DATA, "flame/flame_1024x1024x1024_normalized_space-1.vtk")  # .vtk structured points file (volume size, not render size)
+VIEWS = os.path.join(DATA, "flame/trainviews_1_1201_1_1.bin")  # views .bin written by the view-generation notebook
+TF = "flame"  # key of TRANSFER_FUNCTIONS
+OUT = os.path.join(BASE, "data", f"flame/flame_{WIDTH}x{HEIGHT}")  # output directory for COLMAP-style dataset
+
 MIN_OPACITY = 0.0005  # drop voxels with TF opacity at or below this
 VIEW_ANGLE = 30.0  # must match SetViewAngle()
 
 RENDER = True  # also ray cast every view into <OUT>/images/
 SAMPLE_DISTANCE = 0.1  # volumeMapper->SetSampleDistance() in SimpleRayCast
-CLIPPING_RANGE = (0.1, 1000)  # SetClippingRange() in SimpleRayCast
+
 
 # Same control points as the OTF_* / CTF_* macros in vtk/SimpleRayCast.cxx
 # OTF: (scalar, opacity)   CTF: (scalar, r, g, b)
@@ -43,7 +48,28 @@ TRANSFER_FUNCTIONS = {
         "ctf": [(0.0, 0.02, 0.3813, 0.9981), (0.142857, 0.02, 0.6188, 0.796), (0.238095, 0.02, 0.757035, 0.603735),
                 (0.404762, 0.493355, 0.961904, 0.111195), (0.5, 0.999529, 0.999519, 0.0134885),
                 (0.952381, 0.798903, 0.0433335, 0.358434), (1.0, 0.6837, 0.05, 0.4139)],
-    }
+    },
+    "beechnut": {
+        "otf": [(0.0, 0.0), (0.245059, 0.0), (0.249012, 0.195946), (0.252964, 0.0), (0.264822, 0.0),
+                (0.278656, 0.394144), (0.294466, 0.0), (0.310277, 0.0), (0.320158, 0.637387), (1.0, 1.0)],
+        "ctf": [(0.0, 0.02, 0.3813, 0.9981), (0.225296, 0.02, 0.72, 0.6574), (0.26087, 0.999529, 0.999519, 0.0134885),
+                (0.288538, 1.0, 0.212, 0.988), (0.316206, 0.62, 0.118, 0.988), (1.0, 0.6837, 0.05, 0.4139)],
+    },
+    "flame": {
+        "otf": [(0.0, 0.0), (1.0, 1.0)],
+        "ctf": [(0.0, 0.18995, 0.07176, 0.23217), (0.0755593, 0.25369, 0.26327, 0.65406),
+                (0.141587, 0.27691, 0.44145, 0.91328), (0.210717, 0.23874, 0.61931, 0.99485),
+                (0.309764, 0.09532, 0.84455, 0.79299), (0.409599, 0.29042, 0.97403, 0.50321),
+                (0.517145, 0.66428, 0.98524, 0.2237), (0.619351, 0.91317, 0.83576, 0.22328),
+                (0.728105, 0.99517, 0.57549, 0.16412), (0.821329, 0.91572, 0.3053, 0.05134),
+                (0.914552, 0.73661, 0.12477, 0.00769), (0.996117, 0.49321, 0.01963, 0.00955),
+                (1.0, 0.4796, 0.01583, 0.01055)],
+    },
+    "miranda": {
+        "otf": [(0.0, 1.0), (0.26, 0.0), (0.42, 0.0), (0.52, 0.6), (0.62, 0.0), (0.76, 0.0), (1.0, 1.0)],
+        "ctf": [(0.0, 0.0, 0.9, 0.9), (0.45, 0.0, 0.0, 1.0), (0.5, 0.0, 0.0, 0.5), (0.55, 1.0, 0.0, 0.0),
+                (1.0, 1.0, 1.0, 0.0)],
+    },
 }
 
 

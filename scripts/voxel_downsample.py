@@ -22,8 +22,8 @@ from vtk.util import numpy_support
 from export_colmap import write_ply, write_points3d_bin
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
-SRC = os.path.join(BASE, "data", "chameleon_colmap", "sparse", "0")
-OUT = os.path.join(BASE, "data", "chameleon_colmap_downsampled")  # output directory for COLMAP-style dataset
+SRC = os.path.join(BASE, "data", "chameleon_1024_high_res", "sparse", "0")
+OUT = os.path.join(BASE, "data", "chameleon_1024_high_res_downsampled")  # output directory for COLMAP-style dataset
 VOXEL_SIZE = 5.0  # in world units (volume spacing is 1)
 
 
