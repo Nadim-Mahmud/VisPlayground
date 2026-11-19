@@ -23,15 +23,16 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project ro
 DATA = os.path.join(BASE, "data")
 
 
-WIDTH = 1024  # must match renWin->SetSize() of the renders
-HEIGHT = 1024
-# CLIPPING_RANGE = (0.1, 1000)  # SetClippingRange() in SimpleRayCast
-CLIPPING_RANGE = (.5, 4000)  # SetClippingRange() in SimpleRayCast
+WIDTH = 512  # must match renWin->SetSize() of the renders
+HEIGHT = 512
+# CLIPPING_RANGE = (0.1, 1000)  # Used in 256
+CLIPPING_RANGE = (.2, 2100)  # Used in 512
+# CLIPPING_RANGE = (.5, 4000)  # For 1024
 
-VOLUME = os.path.join(DATA, "flame/flame_1024x1024x1024_normalized_space-1.vtk")  # .vtk structured points file (volume size, not render size)
-VIEWS = os.path.join(DATA, "flame/trainviews_1_1201_1_1.bin")  # views .bin written by the view-generation notebook
-TF = "flame"  # key of TRANSFER_FUNCTIONS
-OUT = os.path.join(BASE, "data", f"flame/flame_{WIDTH}x{HEIGHT}")  # output directory for COLMAP-style dataset
+VOLUME = os.path.join(DATA, "chameleon/chameleon_512x512x512_normalized_space-1.vtk")  # .vtk structured points file (volume size, not render size)
+VIEWS = os.path.join(DATA, "view_params/trainviews_512_1.0_1_1201_1_1.bin")  # views .bin written by the view-generation notebook
+TF = "chameleon"  # key of TRANSFER_FUNCTIONS
+OUT = os.path.join(BASE, "data", f"chameleon/chameleon_{WIDTH}x{HEIGHT}")  # output directory for COLMAP-style dataset
 
 MIN_OPACITY = 0.0005  # drop voxels with TF opacity at or below this
 VIEW_ANGLE = 30.0  # must match SetViewAngle()
@@ -92,17 +93,25 @@ def make_tf(tf):
 
 
 def read_views(path):
-    """Same parsing as getSizes()/main() in SimpleRayCast.cxx: name_<block>_<ray>_<sample>_<up>.bin, 9 doubles each."""
-    sizes = [int(s) for s in os.path.splitext(os.path.basename(path))[0].split("_")[1:5]]
-    
+    """Same sizes as getSizes()/main() in SimpleRayCast.cxx: ..._<block>_<ray>_<sample>_<up>.bin, 9 doubles each.
+
+    The sizes are the last four fields, so extra fields in front (e.g. trainviews_512_1.0_...) are allowed.
+    """
+    sizes = [int(s) for s in os.path.splitext(os.path.basename(path))[0].split("_")[-4:]]
+
     return np.fromfile(path, dtype=np.float64).reshape(int(np.prod(sizes)), 9)
 
 
 def read_volume(path):
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"volume not found: {path}")
     reader = vtk.vtkStructuredPointsReader()
     reader.SetFileName(path)
     reader.Update()
-    return reader.GetOutput()
+    volume = reader.GetOutput()
+    if volume.GetNumberOfPoints() == 0:
+        raise ValueError(f"volume has no points: {path}")
+    return volume
 
 
 def volume_to_points(volume, tf, min_opacity):
@@ -206,11 +215,15 @@ def write_ply(path, points):
 
 
 def write_points3d_bin(path, xyz, rgb):
+    # id, xyz, rgb, error, track_length (no 2D observations); packed, same bytes as struct "<Q3d3BdQ"
+    record = np.dtype([("id", "<u8"), ("xyz", "<f8", 3), ("rgb", "u1", 3), ("error", "<f8"), ("track", "<u8")])
+    points = np.zeros(len(xyz), dtype=record)
+    points["id"] = np.arange(1, len(xyz) + 1)
+    points["xyz"] = xyz
+    points["rgb"] = rgb
     with open(path, "wb") as f:
         f.write(struct.pack("<Q", len(xyz)))
-        for idx, (p, c) in enumerate(zip(xyz, rgb), start=1):
-            # id, xyz, rgb, error, track_length (no 2D observations)
-            f.write(struct.pack("<Q3d3BdQ", idx, *p, *c, 0.0, 0))
+        points.tofile(f)
 
 
 def vtk_camera_to_colmap(position, focal, up):
