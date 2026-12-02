@@ -21,9 +21,18 @@ from vtk.util import numpy_support
 
 from export_colmap import write_ply, write_points3d_bin
 
+#  -----------------------------   change these settings   -----------------------------
+dataset = "miranda"  # key of TRANSFER_FUNCTIONS
+
+WIDTH = 512
+HEIGHT = 512
+# ------------------------------   end of settings   -----------------------------
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
-SRC = os.path.join(BASE, "data", "miranda/miranda_1024x1024", "sparse_original", "0")
-OUT = os.path.join(BASE, "data", "miranda/miranda_1024x1024", "sparse", "0")  # output directory for COLMAP-style dataset
+SRC = os.path.join(BASE, "data", f"{dataset}/{dataset}_{WIDTH}x{HEIGHT}", "sparse_original", "0")
+OUT = os.path.join(BASE, "data", f"{dataset}/{dataset}_{WIDTH}x{HEIGHT}", "sparse", "0")  # output directory for COLMAP-style dataset
+
+
 VOXEL_SIZE = 5.0  # in world units (volume spacing is 1)
 CHUNK_SIZE = 10_000_000  # points read at a time; lower it if memory is still tight (~2-3 GB peak per 10M points)
 

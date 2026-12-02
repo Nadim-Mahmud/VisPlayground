@@ -22,6 +22,8 @@ from vtk.util import numpy_support
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
 DATA = os.path.join(BASE, "data")
 
+#  -----------------------------   change these settings   -----------------------------
+TF = "miranda"  # key of TRANSFER_FUNCTIONS
 
 WIDTH = 512  # must match renWin->SetSize() of the renders
 HEIGHT = 512
@@ -29,10 +31,11 @@ HEIGHT = 512
 CLIPPING_RANGE = (.2, 2100)  # Used in 512
 # CLIPPING_RANGE = (.5, 4000)  # For 1024
 
-VOLUME = os.path.join(DATA, "chameleon/chameleon_512x512x512_normalized_space-1.vtk")  # .vtk structured points file (volume size, not render size)
-VIEWS = os.path.join(DATA, "view_params/trainviews_512_1.0_1_1201_1_1.bin")  # views .bin written by the view-generation notebook
-TF = "chameleon"  # key of TRANSFER_FUNCTIONS
-OUT = os.path.join(BASE, "data", f"chameleon/chameleon_{WIDTH}x{HEIGHT}")  # output directory for COLMAP-style dataset
+VOLUME = os.path.join(DATA, f"{TF}/{TF}_{HEIGHT}x{WIDTH}x{HEIGHT}_normalized_space-1.vtk")  # .vtk structured points file (volume size, not render size)
+VIEWS = os.path.join(DATA, f"view_params/trainviews_{HEIGHT}_1.0_1_1201_1_1.bin")  # views .bin written by the view-generation notebook
+OUT = os.path.join(DATA, f"{TF}/{TF}_{WIDTH}x{HEIGHT}")  # output directory for COLMAP-style dataset
+
+# -----------------------------   end of settings   -----------------------------
 
 MIN_OPACITY = 0.0005  # drop voxels with TF opacity at or below this
 VIEW_ANGLE = 30.0  # must match SetViewAngle()
@@ -266,7 +269,7 @@ def write_images_bin(path, views):
 
 
 def main():
-    sparse = os.path.join(OUT, "sparse", "0")
+    sparse = os.path.join(OUT, "sparse_original", "0")
     os.makedirs(sparse, exist_ok=True)
 
     print(f"Reading {VOLUME} ...")
